@@ -52,7 +52,7 @@ class StudentImportControllerTest extends TestCase
             ->assertOk()
             ->assertSee('1 σωστές, 1 με πρόβλημα')
             ->assertSee('Έτοιμη')
-            ->assertSee('Ο ΑΜ πρέπει να έχει 13 ψηφία.')
+            ->assertSee('Ο ΑΜ πρέπει να έχει 13 ψηφία ή τη μορφή DOATAP_000001.')
             ->assertSee('Λείπει ο επόπτης καθηγητής.');
 
         $this->assertSame($studentCount, DB::table('students')->count());
@@ -112,7 +112,7 @@ class StudentImportControllerTest extends TestCase
                 'phase_id' => $phaseId,
                 'students' => implode("\n", [
                     "1234567890123\t6912345678\tfirst@example.test\tΜαρία Καθηγήτρια",
-                    "1234567890124\t6912345679\tsecond@example.test\tΝίκος Καθηγητής",
+                    "DOATAP_000001\t6912345679\tsecond@example.test\tΝίκος Καθηγητής",
                 ]),
             ])
             ->assertRedirect(route('students.index', [
@@ -123,7 +123,7 @@ class StudentImportControllerTest extends TestCase
             ]))
             ->assertSessionHas('status', 'Εισήχθησαν επιτυχώς 2 φοιτητές.');
 
-        $students = DB::table('students')->whereIn('AMF', ['1234567890123', '1234567890124'])->get();
+        $students = DB::table('students')->whereIn('AMF', ['1234567890123', 'DOATAP_000001'])->get();
 
         $this->assertCount(2, $students);
         $this->assertSame([$supervisorId], $students->pluck('supervisor_id')->unique()->values()->all());

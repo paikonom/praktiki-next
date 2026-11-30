@@ -31,6 +31,18 @@ class StudentAuthenticatedSessionControllerTest extends TestCase
             ->assertSessionHas('student_login_source', 'temporary');
     }
 
+    public function test_temporary_login_accepts_doatap_amf(): void
+    {
+        $uuid = '9b4998d2-2937-4f69-86d7-681edabf586f';
+        DB::table('students')->insert(['AMF' => 'DOATAP_000001', 'uuid' => $uuid]);
+
+        $this->post(route('student.test_login'), [
+            'AMF' => 'DOATAP_000001',
+            'uuid' => $uuid,
+        ])->assertRedirect(route('student.internships'))
+            ->assertSessionHas('student_login_amf', 'DOATAP_000001');
+    }
+
     public function test_student_selects_one_of_the_internships_found_by_amf(): void
     {
         $firstId = DB::table('students')->insertGetId([

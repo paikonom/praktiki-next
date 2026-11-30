@@ -19,7 +19,7 @@
                         <div class="mb-4">
                             <label class="form-label" for="AMF">Αριθμός Μητρώου Φοιτητή</label>
                             <input class="form-control @error('AMF') is-invalid @enderror" id="AMF" name="AMF"
-                                   type="text" inputmode="numeric" value="{{ old('AMF') }}" required autofocus>
+                                   type="text" value="{{ old('AMF') }}" required autofocus>
                              @error('AMF')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror

@@ -123,7 +123,7 @@ class StudentImportController extends Controller
         ?int $selectedDepartmentId = null,
         ?int $selectedPhaseId = null,
         string $studentsText = '',
-    ): View {
+        ): View {
         $phases = $this->availablePhases($user);
         $departments = $phases
             ->pluck('department')
@@ -158,13 +158,13 @@ class StudentImportController extends Controller
                     'email' => $email,
                     'supervisor' => $supervisor,
                 ], [
-                    'amf' => ['required', 'digits:13'],
+                    'amf' => ['required', 'regex:/\A(?:[0-9]{13}|DOATAP_[0-9]{6})\z/'],
                     'telephone' => ['required', 'regex:/^\+?[0-9 ]{10,15}$/'],
                     'email' => ['required', 'email:rfc', 'max:50'],
                     'supervisor' => ['required', 'string', 'max:100'],
                 ], [
                     'amf.required' => 'Λείπει ο ΑΜ.',
-                    'amf.digits' => 'Ο ΑΜ πρέπει να έχει 13 ψηφία.',
+                    'amf.regex' => 'Ο ΑΜ πρέπει να έχει 13 ψηφία ή τη μορφή DOATAP_000001.',
                     'telephone.required' => 'Λείπει το τηλέφωνο.',
                     'telephone.regex' => 'Το τηλέφωνο δεν είναι έγκυρο.',
                     'email.required' => 'Λείπει το email.',

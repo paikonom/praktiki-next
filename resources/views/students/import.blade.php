@@ -6,7 +6,7 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
             <h1 class="h3 mb-1">Έλεγχος νέων φοιτητών</h1>
-            <p class="text-muted mb-0">Η επικόλληση αφορά ένα τμήμα και μία φάση. Ο έλεγχος δεν αποθηκεύει τίποτα.</p>
+            <p class="text-muted mb-0">Η εισαγωγή αφορά ένα τμήμα και μία φάση. Ο έλεγχος δεν αποθηκεύει τίποτα.</p>
             <p class="small text-muted mb-0">Εκδόσεις Εκθέσεων Αξιολόγησης: φοιτητή {{ $studentQuestionnaireVersion }} · φορέα {{ $providerQuestionnaireVersion }}</p>
         </div>
         <a href="{{ route('students.index') }}" class="btn btn-outline-secondary">Επιστροφή</a>
@@ -47,6 +47,22 @@
                             @endforeach
                         </select>
                         @error('phase_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-12" id="manual-students" hidden>
+                        <div class="fw-semibold mb-2">Χειροκίνητη καταχώριση</div>
+                        <div id="student-rows"></div>
+                        <button type="button" id="add-student-row" class="btn btn-sm btn-outline-primary mt-2">Προσθήκη γραμμής</button>
+                        <template id="student-row-template">
+                            <div class="row g-2 mb-2" data-student-row>
+                                @foreach (['ΑΜ', 'Τηλέφωνο', 'Email', 'Επόπτης καθηγητής (Όνομα Επώνυμο)'] as $label)
+                                    <label class="col-sm-6 col-lg-3">
+                                        <span class="form-label small">{{ $label }}</span>
+                                        <input type="text" class="form-control">
+                                    </label>
+                                @endforeach
+                            </div>
+                        </template>
                     </div>
 
                     <div class="col-12">
@@ -120,6 +136,29 @@
 
     @push('scripts')
         <script>
+            const studentsText = document.getElementById('students');
+            const manualStudents = document.getElementById('manual-students');
+
+            if (studentsText && manualStudents) {
+                const rows = document.getElementById('student-rows');
+                const rowTemplate = document.getElementById('student-row-template');
+                const addRow = () => rows.append(rowTemplate.content.cloneNode(true));
+
+                manualStudents.hidden = false;
+                studentsText.required = false;
+                addRow();
+                document.getElementById('add-student-row').addEventListener('click', addRow);
+
+                studentsText.form.addEventListener('formdata', ({ formData }) => {
+                    const manualRows = Array.from(rows.querySelectorAll('[data-student-row]'))
+                        .map((row) => Array.from(row.querySelectorAll('input'), (input) => input.value.trim()))
+                        .filter((values) => values.some(Boolean))
+                        .map((values) => values.join('\t'));
+
+                    formData.set('students', [studentsText.value, ...manualRows].filter(Boolean).join('\n'));
+                });
+            }
+
             const department = document.getElementById('department_id');
             const phase = document.getElementById('phase_id');
 

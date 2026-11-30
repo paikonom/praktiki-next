@@ -53,7 +53,7 @@ class StudentAuthenticatedSessionController extends Controller
                 'required',
                 'string',
                 'max:20',
-                'regex:/^[0-9]+$/',
+                'regex:/\A(?:[0-9]+|DOATAP_[0-9]{6})\z/',
             ],
             'uuid' => [
                 'required',
@@ -63,7 +63,7 @@ class StudentAuthenticatedSessionController extends Controller
 
         $validationMessages = [
             'AMF.required' => 'Ο αριθμός μητρώου είναι υποχρεωτικός.',
-            'AMF.regex' => 'Ο αριθμός μητρώου πρέπει να περιέχει μόνο ψηφία.',
+            'AMF.regex' => 'Ο αριθμός μητρώου πρέπει να περιέχει μόνο ψηφία ή να έχει τη μορφή DOATAP_000001.',
             'uuid.required' => 'Το UUID είναι υποχρεωτικό.',
             'uuid.uuid' => 'Το UUID δεν έχει σωστή μορφή.',
         ];
