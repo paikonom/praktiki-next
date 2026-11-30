@@ -32,7 +32,7 @@
     <tr><td>Ονοματεπώνυμο</td><td><x-pdf.value :value="trim(($student->fName ?? '').' '.($student->lName ?? ''))" /></td></tr>
     <tr><td>Ονοματεπώνυμο πατέρα</td><td><x-pdf.value :value="trim(($student->fatFName ?? '').' '.($student->fatLName ?? ''))" /></td></tr>
     <tr><td>Ονοματεπώνυμο μητέρας</td><td><x-pdf.value :value="trim(($student->momFName ?? '').' '.($student->momLName ?? ''))" /></td></tr>
-    <tr><td>Ημερομηνία γέννησης</td><td><x-pdf.value :value="$student->dob ? \Illuminate\Support\Carbon::parse($student->dob)->format('Y-m-d') : null" /></td></tr>
+    <tr><td>Ημερομηνία γέννησης</td><td><x-pdf.value :value="$student->dob ? \Illuminate\Support\Carbon::parse($student->dob)->format('d/m/Y') : null" /></td></tr>
     <tr><td>Α.Φ.Μ. / Δ.Ο.Υ.</td><td><x-pdf.value :value="$student->afm" /> / <x-pdf.value :value="app(\App\Support\RescomReferenceData::class)->label('doys', $student->doy_rescom)"     /></td></tr>
     <!-- <tr><td>Δ.Ο.Υ.</td><td><x-pdf.value :value="app(\App\Support\RescomReferenceData::class)->label('doys', $student->doy_rescom)" /></td></tr> -->
     <tr><td>Α.Μ.Κ.Α.</td><td><x-pdf.value :value="$student->amka" /></td></tr>

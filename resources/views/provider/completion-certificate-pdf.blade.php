@@ -18,14 +18,14 @@
 @if ($funding === 'Espa')
     @include('pdf.partials.espa-footer')
 @else
-    <footer class="print-date"><strong>Ημερομηνία Εκτύπωσης</strong> {{ now()->format('Y-m-d') }}</footer>
+    <footer class="print-date"><strong>Ημερομηνία Εκτύπωσης</strong> {{ now()->format('d/m/Y') }}</footer>
 @endif
 @php
     $studentName = filled($student->full_name) ? mb_strtoupper($student->full_name) : null;
     $providerName = filled($provider?->f_epwnymia) ? mb_strtoupper($provider->f_epwnymia) : null;
 @endphp
 
-<p class="city">Αθήνα, {{ now()->format('Y-m-d') }}</p>
+<p class="city">Αθήνα, {{ now()->format('d/m/Y') }}</p>
 <h1>Βεβαίωση Ολοκλήρωσης Πρακτικής Άσκησης φοιτητή/τριας από τον/την Νόμιμο Εκπρόσωπο του Φορέα Απασχόλησης</h1>
 
 <p>
@@ -34,13 +34,13 @@
     Καποδιστριακού Πανεπιστημίου Αθηνών, με Αριθμό Μητρώου Σχολής
     <x-pdf.value :value="$student->AMF" />, πραγματοποίησε Πρακτική Άσκηση στον φορέα απασχόλησης:
     <x-pdf.value :value="$providerName" /> κατά το χρονικό διάστημα από
-    <x-pdf.value :value="$student->startDate?->format('Y-m-d')" /> έως
-    <x-pdf.value :value="$student->endDate?->format('Y-m-d')" />.
+    <x-pdf.value :value="$student->startDate?->format('d/m/Y')" /> έως
+    <x-pdf.value :value="$student->endDate?->format('d/m/Y')" />.
     @if ($student->diakoptomeno)
-        (Υλοποίηση Πρακτικής Άσκησης: από [<x-pdf.value :value="$student->startDate?->format('Y-m-d')" /> -
-        <x-pdf.value :value="$student->endDate_DKPT_A?->format('Y-m-d')" />] και
-        [<x-pdf.value :value="$student->startDate_DKPT_B?->format('Y-m-d')" /> -
-        <x-pdf.value :value="$student->endDate?->format('Y-m-d')" />])
+        (Υλοποίηση Πρακτικής Άσκησης: από [<x-pdf.value :value="$student->startDate?->format('d/m/Y')" /> -
+        <x-pdf.value :value="$student->endDate_DKPT_A?->format('d/m/Y')" />] και
+        [<x-pdf.value :value="$student->startDate_DKPT_B?->format('d/m/Y')" /> -
+        <x-pdf.value :value="$student->endDate?->format('d/m/Y')" />])
     @endif
 </p>
 

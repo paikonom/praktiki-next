@@ -46,8 +46,8 @@
     συγχρηματοδοτείται από την Ευρωπαϊκή Ένωση (ΕΚΤ+) και από εθνικούς πόρους
     @endif
     κατά το
-    χρονικό διάστημα από <x-pdf.value :value="$student->startDate?->format('Y-m-d')" />
-    έως <x-pdf.value :value="$student->endDate?->format('Y-m-d')" />, στον φορέα απασχόλησης
+    χρονικό διάστημα από <x-pdf.value :value="$student->startDate?->format('d/m/Y')" />
+    έως <x-pdf.value :value="$student->endDate?->format('d/m/Y')" />, στον φορέα απασχόλησης
     <x-pdf.value :value="$providerName" /> και έχει εκπληρώσει τις σχετικές του/της υποχρεώσεις.
 </p>
 @if ($funding === 'InternshipProvider')
