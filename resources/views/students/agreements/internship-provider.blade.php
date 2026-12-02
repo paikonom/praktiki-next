@@ -159,16 +159,6 @@
         έως
         <x-pdf.value :value="$student->endDate?->format('d/m/Y')" />
 
-        @if ($student->diakoptomeno)
-            (Υλοποίηση Πρακτικής Άσκησης:
-            από
-            [<x-pdf.value :value="$student->startDate?->format('d/m/Y')" /> -
-            <x-pdf.value :value="$student->endDate_DKPT_A?->format('d/m/Y')" />]
-            και
-            [<x-pdf.value :value="$student->startDate_DKPT_B?->format('d/m/Y')" /> -
-            <x-pdf.value :value="$student->endDate?->format('d/m/Y')" />])
-        @endif
-
         με ωράριο
         <x-pdf.value :value="$student->wresPerDays" />
         ωρών ημερησίως,
@@ -178,6 +168,7 @@
         αποκλειστικά και μόνο στο πλαίσιο της Πρακτικής
         Άσκησης του Ασκούμενου Φοιτητή, όπως αυτό
         ορίζεται στο παρόν συμφωνητικό.
+        @include('pdf.partials.interrupted-period')
 
         <br>
 

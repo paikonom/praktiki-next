@@ -43,7 +43,7 @@
     <div class="detail"><strong>Φορέας Απασχόλησης:</strong> <x-pdf.value :value="$provider?->f_epwnymia" plain /></div>
     <div class="detail"><strong>Επόπτης/τρια στον χώρο άσκησης:</strong> <x-pdf.value :value="$provider?->providerSupervisor()" plain /></div>
     <div class="detail"><strong>Email Επόπτη/τριας:</strong> <x-pdf.value :value="$provider?->f_epopt_email" plain /></div>
-    <div class="detail"><strong>ΔΙΑΣΤΗΜΑ ΠΡΑΚΤΙΚΗΣ ΑΣΚΗΣΗΣ:</strong> <x-pdf.value :value="$student->startDate?->format('d/m/Y')" plain /> έως <x-pdf.value :value="$student->endDate?->format('d/m/Y')" plain /></div>
+    <div class="detail"><strong>ΔΙΑΣΤΗΜΑ ΠΡΑΚΤΙΚΗΣ ΑΣΚΗΣΗΣ:</strong> <x-pdf.value :value="$student->startDate?->format('d/m/Y')" plain /> έως <x-pdf.value :value="$student->endDate?->format('d/m/Y')" plain />. @include('pdf.partials.interrupted-period', ['plain' => true])</div>
     <div class="detail"><strong>Τύπος Φορέα Απασχόλησης:</strong> <x-pdf.value :value="$provider?->organizationTypeLabel()" plain /></div>
 
 </div>

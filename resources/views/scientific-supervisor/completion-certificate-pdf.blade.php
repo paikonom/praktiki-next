@@ -49,6 +49,7 @@
     χρονικό διάστημα από <x-pdf.value :value="$student->startDate?->format('d/m/Y')" />
     έως <x-pdf.value :value="$student->endDate?->format('d/m/Y')" />, στον φορέα απασχόλησης
     <x-pdf.value :value="$providerName" /> και έχει εκπληρώσει τις σχετικές του/της υποχρεώσεις.
+    @include('pdf.partials.interrupted-period')
 </p>
 @if ($funding === 'InternshipProvider')
     <p>Ο/Η φοιτητής/τρια ασφαλίστηκε για τον κίνδυνο ατυχήματος σύμφωνα με την παρ. 1 του άρθρου 10 του Ν. 2217/1994 (Α’ 83).</p>

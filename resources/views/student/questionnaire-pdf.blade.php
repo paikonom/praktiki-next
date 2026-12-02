@@ -52,11 +52,8 @@
     <div class="detail"><strong>Επιβλέπων/ουσα στον χώρο άσκησης:</strong> <x-pdf.value :value="$provider?->providerSupervisor()" plain /></div>
     <div class="detail"><strong>Email Επιβλέποντος/ουσας:</strong> <x-pdf.value :value="$provider?->f_epopt_email" plain /></div>
     <div class="detail"><strong>ΔΙΑΣΤΗΜΑ ΠΟΥ ΠΡΑΓΜΑΤΟΠΟΙΗΘΗΚΕ Η ΠΡΑΚΤΙΚΗ ΑΣΚΗΣΗ:</strong>
-        <x-pdf.value :value="$student->startDate?->format('d/m/Y')" plain /> έως <x-pdf.value :value="$student->endDate?->format('d/m/Y')" plain />
-        @if ($student->diakoptomeno)
-            (<x-pdf.value :value="$student->startDate?->format('d/m/Y')" plain />–<x-pdf.value :value="$student->endDate_DKPT_A?->format('d/m/Y')" plain />
-            και <x-pdf.value :value="$student->startDate_DKPT_B?->format('d/m/Y')" plain />–<x-pdf.value :value="$student->endDate?->format('d/m/Y')" plain />)
-        @endif
+        <x-pdf.value :value="$student->startDate?->format('d/m/Y')" plain /> έως <x-pdf.value :value="$student->endDate?->format('d/m/Y')" plain />.
+        @include('pdf.partials.interrupted-period', ['plain' => true])
     </div>
 </div>
 

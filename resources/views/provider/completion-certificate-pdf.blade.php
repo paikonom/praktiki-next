@@ -36,12 +36,7 @@
     <x-pdf.value :value="$providerName" /> κατά το χρονικό διάστημα από
     <x-pdf.value :value="$student->startDate?->format('d/m/Y')" /> έως
     <x-pdf.value :value="$student->endDate?->format('d/m/Y')" />.
-    @if ($student->diakoptomeno)
-        (Υλοποίηση Πρακτικής Άσκησης: από [<x-pdf.value :value="$student->startDate?->format('d/m/Y')" /> -
-        <x-pdf.value :value="$student->endDate_DKPT_A?->format('d/m/Y')" />] και
-        [<x-pdf.value :value="$student->startDate_DKPT_B?->format('d/m/Y')" /> -
-        <x-pdf.value :value="$student->endDate?->format('d/m/Y')" />])
-    @endif
+    @include('pdf.partials.interrupted-period')
 </p>
 
 @if ($funding === 'InternshipProvider')

@@ -49,7 +49,7 @@
 
 <p>συμφώνησαν και έγιναν αμοιβαίως αποδεκτά τα ακόλουθα:</p>
 
-<p><strong>1.</strong> Ο Φορέας Υποδοχής αποδέχεται τη διεξαγωγή Πρακτικής Άσκησης του/της φοιτητή/τριας στον τόπο εκτέλεσης <x-pdf.value :value="$provider?->internshipAddress()" />, κατόπιν της εγκριτικής απόφασης <x-pdf.value :value="$phase?->details['apofash_ELKE'] ?? null" />. Η διάρκεια της παρούσας σύμβασης ορίζεται σε <x-pdf.value :value="$student->numMhnes" /> μήνες, με <x-pdf.value :value="$student->wresPerWeek" /> ώρες εβδομαδιαίως. @include('students.agreements.partials.period') Μετά την πάροδο του προαναφερθέντος χρονικού διαστήματος, η σύμβαση λήγει αυτοδικαίως.</p>
+<p><strong>1.</strong> Ο Φορέας Υποδοχής αποδέχεται τη διεξαγωγή Πρακτικής Άσκησης του/της φοιτητή/τριας στον τόπο εκτέλεσης <x-pdf.value :value="$provider?->internshipAddress()" />, κατόπιν της εγκριτικής απόφασης <x-pdf.value :value="$phase?->details['apofash_ELKE'] ?? null" />. Η διάρκεια της παρούσας σύμβασης ορίζεται σε <x-pdf.value :value="$student->numMhnes" /> μήνες, με <x-pdf.value :value="$student->wresPerWeek" /> ώρες εβδομαδιαίως. Η Πρακτική Άσκηση αρχίζει την <x-pdf.value :value="$student->startDate?->format('d/m/Y')" /> και λήγει την <x-pdf.value :value="$student->endDate?->format('d/m/Y')" />. @include('pdf.partials.interrupted-period') Μετά την πάροδο του προαναφερθέντος χρονικού διαστήματος, η σύμβαση λήγει αυτοδικαίως.</p>
 
 <p><strong>2.</strong> Η παρούσα δεν συνιστά σε καμία περίπτωση σύμβαση εξηρτημένης εργασίας ή οποιασδήποτε άλλης μορφής μισθωτής
 απασχόλησης της/του φοιτήτριας/τή στον Φορέα Υποδοχής, καθώς δεν αποσκοπεί στην παροχή εργασίας ή παραγωγικού

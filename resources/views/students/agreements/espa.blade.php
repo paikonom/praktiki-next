@@ -351,7 +351,7 @@
         (ΕΚΤ+) και από εθνικούς πόρους, στον ως άνω Φορέα.
     </li>
     <li>
-       @include('students.agreements.partials.period')
+       Η Πρακτική Άσκηση αρχίζει την <x-pdf.value :value="$student->startDate?->format('d/m/Y')" /> και λήγει την <x-pdf.value :value="$student->endDate?->format('d/m/Y')" />. @include('pdf.partials.interrupted-period')
     </li>
     <li>
         Ως τόπος εκτέλεσης της πρακτικής άσκησης ορίζεται
