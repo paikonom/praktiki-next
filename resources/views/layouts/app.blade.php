@@ -48,6 +48,8 @@
                                     Διαχείριση
                                 </a>
                                 <div class="dropdown-menu">
+                                    <a class="dropdown-item" href="{{ route('admin.internship-statistics') }}">Στατιστικά πρακτικής</a>
+                                    <a class="dropdown-item" href="{{ route('admin.apografiko-checks') }}">Έλεγχος απογραφικών</a>
                                     <a class="dropdown-item @if (request()->routeIs('admin.department-access*')) active @endif" href="{{ route('admin.department-access') }}">Χρήστες και τμήματα</a>
                                     <a class="dropdown-item @if (request()->routeIs('admin.document-types.*')) active @endif" href="{{ route('admin.document-types.index') }}">Τύποι εγγράφων</a>
                                     <a class="dropdown-item @if (request()->routeIs('admin.student-card-fields.*')) active @endif" href="{{ route('admin.student-card-fields.index') }}">Πεδία καρτέλας</a>
