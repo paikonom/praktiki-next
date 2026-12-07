@@ -11,7 +11,12 @@ class ApografikoChecksController
     {
         $forms = StudentApografiko::query()
             ->select(['id', 'student_id', 'type', 'status', 'deltio_id', 'submitted_at'])
-            ->with(['student:id,fName,lName,department_id,adt,AMF', 'student.department:id,tmhma'])
+            ->with([
+                'student:id,fName,lName,department_id,adt,AMF,fash_id',
+                'student.department:id,tmhma',
+                'student.phase:id,praktiki_cycle_id',
+                'student.phase.praktiki:id,praxh_year',
+            ])
             ->orderByDesc('submitted_at')
             ->orderByDesc('id');
 

@@ -17,21 +17,26 @@
                             <tr><th>Καρτέλα</th><th>Τμήμα</th><th>Απογραφικό</th><th>Αριθμός δελτίου</th><th>Υποβολή</th></tr>
                         </thead>
                         <tbody>
-                            @foreach ($forms as $form)
-                                <tr>
-                                    <td>
-                                        <a href="{{ route('students.show', ['student' => $form->student_id, 'panel' => 'questionnaires']) }}">
-                                            {{ $form->student?->full_name }} #{{ $form->student_id }}
-                                        </a>
-                                        <span class="small text-muted">
-                                            · ΑΔΤ {{ $form->student?->adt ?: '—' }} · ΑΜ {{ $form->student?->AMF ?: '—' }}
-                                        </span>
-                                    </td>
-                                    <td>{{ $form->student?->department?->tmhma ?? '—' }}</td>
-                                    <td>{{ $form->type === 'input' ? 'Εισόδου' : 'Εξόδου' }}</td>
-                                    <td>{{ $form->deltio_id ?: '—' }}</td>
-                                    <td>{{ $form->submitted_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                            @foreach ($forms->groupBy(fn ($form) => $form->student?->phase?->praktiki?->praxh_year ?? '')->sortKeysDesc() as $year => $yearForms)
+                                <tr class="table-light">
+                                    <th colspan="5">{{ $year ?: 'Χωρίς έτος πράξης' }} ({{ $yearForms->count() }})</th>
                                 </tr>
+                                @foreach ($yearForms as $form)
+                                    <tr>
+                                        <td>
+                                            <a href="{{ route('students.show', ['student' => $form->student_id, 'panel' => 'questionnaires']) }}">
+                                                {{ $form->student?->full_name }} #{{ $form->student_id }}
+                                            </a>
+                                            <span class="small text-muted">
+                                                · ΑΔΤ {{ $form->student?->adt ?: '—' }} · ΑΜ {{ $form->student?->AMF ?: '—' }}
+                                            </span>
+                                        </td>
+                                        <td>{{ $form->student?->department?->tmhma ?? '—' }}</td>
+                                        <td>{{ $form->type === 'input' ? 'Εισόδου' : 'Εξόδου' }}</td>
+                                        <td>{{ $form->deltio_id ?: '—' }}</td>
+                                        <td>{{ $form->submitted_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                                    </tr>
+                                @endforeach
                             @endforeach
                         </tbody>
                     </table>
