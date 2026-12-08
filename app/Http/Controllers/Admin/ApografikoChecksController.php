@@ -42,6 +42,8 @@ class ApografikoChecksController
             ->join('praktiki_cycles', 'praktiki_cycles.id', '=', 'praktiki_phases.praktiki_cycle_id')
             ->selectRaw("NULLIF(TRIM(JSON_UNQUOTE(JSON_EXTRACT(praktiki_cycles.details, '$.kwdikos_OPS'))), 'null') as mis")
             ->selectRaw('student_apografika.type, student_apografika.status, COUNT(*) as total')
+            ->selectRaw("SUM(CASE WHEN student_apografika.status = ? AND students.fylo_rescom = '1' THEN 1 ELSE 0 END) as men", [StudentApografiko::STATUS_COMPLETED])
+            ->selectRaw("SUM(CASE WHEN student_apografika.status = ? AND students.fylo_rescom = '2' THEN 1 ELSE 0 END) as women", [StudentApografiko::STATUS_COMPLETED])
             ->groupBy('mis', 'student_apografika.type', 'student_apografika.status')
             ->get();
         $counts = $totals->groupBy('type');

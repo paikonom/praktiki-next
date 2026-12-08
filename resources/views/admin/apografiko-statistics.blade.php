@@ -44,7 +44,26 @@
                     <tr>
                         <th scope="row">{{ $label }}</th>
                         @foreach (['input', 'output'] as $type)
-                            <td>{{ $counts->get($type, collect())->whereIn('status', $codes)->sum('total') }}</td>
+                            @php
+                                $rows = $counts->get($type, collect())->whereIn('status', $codes);
+                                $total = $rows->sum('total');
+                            @endphp
+                            <td>
+                                {{ $total }}
+                                @if ($codes === ['completed'])
+                                    @php
+                                        $men = $rows->sum('men');
+                                        $women = $rows->sum('women');
+                                        $unknown = $total - $men - $women;
+                                    @endphp
+                                    <div class="small text-muted">
+                                        {{ $men }} άνδρες · {{ $women }} γυναίκες
+                                        @if ($unknown > 0)
+                                            · {{ $unknown }} χωρίς καταχωρισμένο φύλο
+                                        @endif
+                                    </div>
+                                @endif
+                            </td>
                         @endforeach
                     </tr>
                 @endforeach
