@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -33,6 +34,14 @@ class StudentApografiko extends Model
     public function cancelledBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cancelled_by');
+    }
+
+    public function scopeAwaitingOpsCancellation(Builder $query): Builder
+    {
+        return $query->where('status', self::STATUS_COMPLETED)
+            ->where('deltio_id', '>', 0)
+            ->whereHas('student.actions', fn ($actions) => $actions
+                ->where('action', 'katastash_praktikis')->where('status', 'cancelled'));
     }
 
     public function isFinal(): bool

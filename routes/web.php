@@ -48,6 +48,7 @@ Route::middleware('auth:web')->group(function () {
 });
 
 Route::middleware(['auth', 'can:view-admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/apografiko-statistics', [ApografikoChecksController::class, 'statistics'])->name('apografiko-statistics');
     Route::get('/apografiko-checks', ApografikoChecksController::class)->name('apografiko-checks');
     Route::get('/internship-statistics', InternshipStatisticsController::class)->name('internship-statistics');
     Route::get('/department-access', DepartmentAccessController::class)
