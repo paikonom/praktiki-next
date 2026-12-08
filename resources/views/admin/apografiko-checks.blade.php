@@ -32,7 +32,16 @@
                                             </span>
                                         </td>
                                         <td>{{ $form->student?->department?->tmhma ?? '—' }}</td>
-                                        <td>{{ $form->type === 'input' ? 'Εισόδου' : 'Εξόδου' }}</td>
+                                        <td>
+                                            {{ $form->type === 'input' ? 'Εισόδου' : 'Εξόδου' }}
+                                            @if (! $form->exists)
+                                                <span class="text-muted">· Δεν υπάρχει δελτίο</span>
+                                            @elseif ($form->status === 'cancelled')
+                                                <span class="text-muted">· Ακυρωμένο</span>
+                                            @elseif ($form->status === 'draft')
+                                                <span class="text-muted">· Πρόχειρο</span>
+                                            @endif
+                                        </td>
                                         <td>{{ $form->deltio_id ?: '—' }}</td>
                                         <td>{{ $form->submitted_at?->format('d/m/Y H:i') ?? '—' }}</td>
                                     </tr>

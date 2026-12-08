@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\Student;
 use App\Models\StudentApografiko;
+use App\Models\WorkflowAction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
@@ -65,7 +67,42 @@ class ApografikoChecksController
             ->orderByDesc('submitted_at')
             ->orderByDesc('id');
 
+        $requiredTypes = WorkflowAction::activeForFunding('Espa')
+            ->where('source_type', 'apografiko')
+            ->pluck('source_key')
+            ->intersect(['input', 'output'])
+            ->unique();
+
+        $missingRequired = $requiredTypes->flatMap(function (string $type) {
+            return Student::query()
+                ->select(['id', 'fName', 'lName', 'department_id', 'adt', 'AMF', 'fash_id'])
+                ->whereHas('phase.praktiki.funding', fn ($funding) => $funding->where('code', 'Espa'))
+                ->whereHas('actions', fn ($actions) => $actions
+                    ->where('action', 'katastash_praktikis')->where('status', 'completed'))
+                ->whereDoesntHave('apografika', fn ($forms) => $forms
+                    ->where('type', $type)
+                    ->whereNotIn('status', [StudentApografiko::STATUS_DRAFT, StudentApografiko::STATUS_CANCELLED]))
+                ->with([
+                    'department:id,tmhma',
+                    'phase:id,praktiki_cycle_id',
+                    'phase.praktiki:id,praxh_year',
+                    'apografika' => fn ($forms) => $forms->where('type', $type)
+                        ->select(['id', 'student_id', 'type', 'status', 'deltio_id', 'submitted_at']),
+                ])
+                ->orderBy('lName')
+                ->get()
+                ->map(function (Student $student) use ($type): StudentApografiko {
+                    $form = $student->apografika->first() ?? new StudentApografiko([
+                        'student_id' => $student->id,
+                        'type' => $type,
+                    ]);
+
+                    return $form->setRelation('student', $student);
+                });
+        });
+
         $checks = [
+            'Ολοκληρωμένες πρακτικές με απαιτούμενο απογραφικό προς υποβολή' => $missingRequired,
             'Εκκρεμεί έλεγχος ακύρωσης στον ΟΠΣ' => (clone $forms)
                 ->awaitingOpsCancellation()
                 ->get(),
