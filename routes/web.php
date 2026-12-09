@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ApografikoChecksController;
+use App\Http\Controllers\Admin\InternshipCostPlanController;
 use App\Http\Controllers\Admin\InternshipStatisticsController;
 use App\Http\Controllers\Admin\DepartmentAccessController;
 use App\Http\Controllers\Admin\DocumentTypeController;
@@ -50,6 +51,10 @@ Route::middleware('auth:web')->group(function () {
 Route::middleware(['auth', 'can:view-admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/apografiko-statistics', [ApografikoChecksController::class, 'statistics'])->name('apografiko-statistics');
     Route::get('/apografiko-checks', ApografikoChecksController::class)->name('apografiko-checks');
+    Route::get('/internship-cost-report', [InternshipCostPlanController::class, 'report'])->name('internship-cost-report');
+    Route::get('/internship-cost-plan', [InternshipCostPlanController::class, 'index'])->name('internship-cost-plan');
+    Route::patch('/internship-cost-plan/{plan}', [InternshipCostPlanController::class, 'update'])
+        ->whereNumber('plan')->name('internship-cost-plan.update');
     Route::get('/internship-statistics', InternshipStatisticsController::class)->name('internship-statistics');
     Route::get('/department-access', DepartmentAccessController::class)
         ->name('department-access');

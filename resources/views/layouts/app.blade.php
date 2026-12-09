@@ -48,6 +48,8 @@
                                     Διαχείριση
                                 </a>
                                 <div class="dropdown-menu">
+                                    <a class="dropdown-item" href="{{ route('admin.internship-cost-report') }}">Ανάλυση κόστους ΕΣΠΑ</a>
+                                    <a class="dropdown-item" href="{{ route('admin.internship-cost-plan') }}">Πλάνο κόστους ΕΣΠΑ</a>
                                     <a class="dropdown-item" href="{{ route('admin.internship-statistics') }}">Στατιστικά πρακτικής</a>
                                     <a class="dropdown-item" href="{{ route('admin.apografiko-statistics') }}">Στατιστικά απογραφικών</a>
                                     <a class="dropdown-item" href="{{ route('admin.apografiko-checks') }}">Έλεγχος απογραφικών</a>

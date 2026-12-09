@@ -4,24 +4,29 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Department;
 use App\Models\Funding;
+use App\Models\Praktiki;
 use App\Models\Student;
 use App\Models\WorkflowAction;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class InternshipStatisticsController
 {
     public function __invoke(Request $request): View
     {
+        $timeFilter = $request->input('time_filter', 'dates');
         $filters = $request->validate([
+            'time_filter' => ['sometimes', 'in:year,dates'],
+            'year' => [Rule::excludeIf($timeFilter !== 'year'), 'required', 'string', 'exists:praktiki_cycles,praxh_year'],
             'department' => ['nullable', 'integer', 'exists:departments,id'],
             'funding' => ['nullable', 'integer', 'exists:fundings,id'],
             'host_type' => ['nullable', 'in:1,2'],
-            'from' => ['nullable', 'required_with:to', 'date_format:Y-m-d'],
-            'to' => ['nullable', 'required_with:from', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'from' => [Rule::excludeIf($timeFilter !== 'dates'), 'nullable', 'required_with:to', 'date_format:Y-m-d'],
+            'to' => [Rule::excludeIf($timeFilter !== 'dates'), 'nullable', 'required_with:from', 'date_format:Y-m-d', 'after_or_equal:from'],
             'cancelled' => ['nullable', 'in:include,exclude,only'],
             'started' => ['nullable', 'in:yes,no'],
-            'period' => ['nullable', 'in:during,started,ended'],
+            'period' => [Rule::excludeIf($timeFilter !== 'dates'), 'nullable', 'in:during,started,ended'],
         ]);
         $filters += ['started' => 'yes'];
         $fundingFilter = $filters['funding'] ?? Funding::query()->where('code', 'Espa')->firstOrFail()->id;
@@ -61,7 +66,9 @@ class InternshipStatisticsController
                 $query->whereDoesntHave('actions', $cancelledAction);
             }
 
-            if (! empty($filters['from']) && ! empty($filters['to'])) {
+            if ($timeFilter === 'year') {
+                $query->whereHas('phase.praktiki', fn ($practice) => $practice->where('praxh_year', $filters['year']));
+            } elseif (! empty($filters['from']) && ! empty($filters['to'])) {
                 $from = $filters['from'];
                 $to = $filters['to'];
                 $period = $filters['period'] ?? 'during';
@@ -154,6 +161,8 @@ class InternshipStatisticsController
 
         return view('admin.internship-statistics', [
             'results' => $results,
+            'timeFilter' => $timeFilter,
+            'years' => Praktiki::query()->distinct()->orderByDesc('praxh_year')->pluck('praxh_year'),
             'uniqueStudentCount' => $uniqueStudentCount,
             'repeatedStudents' => $repeatedStudents,
             'missingAmfCount' => $missingAmfCount,

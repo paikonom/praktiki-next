@@ -33,24 +33,44 @@
 
         <fieldset class="border-top mt-4 pt-3">
             <legend class="float-none w-auto fs-6 fw-semibold mb-2">Χρονικό φίλτρο</legend>
-            <div class="row g-3">
-                @foreach (['from' => 'Από', 'to' => 'Έως'] as $field => $label)
-                    <div class="col-6 col-lg-3">
-                        <label class="form-label" for="{{ $field }}">{{ $label }}</label>
-                        <input class="form-control" type="text" name="{{ $field }}" id="{{ $field }}" placeholder="YYYY-MM-DD" value="{{ request($field) }}">
-                        @error($field)<div class="text-danger small">{{ $message }}</div>@enderror
-                    </div>
-                @endforeach
-                <div class="col-12 col-lg-6">
-                    <label class="form-label" for="period">Τι μετράμε στο διάστημα;</label>
-                    <select class="form-select" id="period" name="period" aria-describedby="period-help">
-                        @foreach (['during' => 'Έκαναν πρακτική μέσα στο διάστημα', 'started' => 'Ξεκίνησαν μέσα στο διάστημα', 'ended' => 'Έληξαν μέσα στο διάστημα'] as $value => $label)
-                            <option value="{{ $value }}" @selected(request('period', 'during') === $value)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </div>
+            <div class="mb-3">
+                <label for="time-filter" class="form-label">Φίλτρο βάσει</label>
+                <select id="time-filter" name="time_filter" class="form-select w-auto">
+                    <option value="dates" @selected($timeFilter === 'dates')>Διαστήματος ημερομηνιών</option>
+                    <option value="year" @selected($timeFilter === 'year')>Έτους πράξης</option>
+                </select>
             </div>
-            <div class="form-text" id="period-help">Συμπληρώστε «Από» και «Έως» για να ενεργοποιήσετε το χρονικό φίλτρο.</div>
+
+            <div id="year-fields" @if ($timeFilter !== 'year') hidden @endif>
+                <label for="year" class="form-label">Έτος πράξης</label>
+                <select id="year" name="year" class="form-select w-auto" required @disabled($timeFilter !== 'year')>
+                    @foreach ($years as $year)
+                        <option value="{{ $year }}" @selected(request('year', $years->first()) === $year)>{{ $year }}</option>
+                    @endforeach
+                </select>
+                @error('year')<div class="text-danger small">{{ $message }}</div>@enderror
+            </div>
+
+            <div id="date-fields" @if ($timeFilter !== 'dates') hidden @endif>
+                <div class="row g-3">
+                    @foreach (['from' => 'Από', 'to' => 'Έως'] as $field => $label)
+                        <div class="col-6 col-lg-3">
+                            <label class="form-label" for="{{ $field }}">{{ $label }}</label>
+                            <input class="form-control" type="text" name="{{ $field }}" id="{{ $field }}" placeholder="YYYY-MM-DD" value="{{ request($field) }}" @disabled($timeFilter !== 'dates')>
+                            @error($field)<div class="text-danger small">{{ $message }}</div>@enderror
+                        </div>
+                    @endforeach
+                    <div class="col-12 col-lg-6">
+                        <label class="form-label" for="period">Τι μετράμε στο διάστημα;</label>
+                        <select class="form-select" id="period" name="period" aria-describedby="period-help" @disabled($timeFilter !== 'dates' || ! request()->filled(['from', 'to']))>
+                            @foreach (['during' => 'Έκαναν πρακτική μέσα στο διάστημα', 'started' => 'Ξεκίνησαν μέσα στο διάστημα', 'ended' => 'Έληξαν μέσα στο διάστημα'] as $value => $label)
+                                <option value="{{ $value }}" @selected(request('period', 'during') === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="form-text" id="period-help">Συμπληρώστε «Από» και «Έως» για να ενεργοποιήσετε το χρονικό φίλτρο.</div>
+            </div>
         </fieldset>
         <div class="d-grid d-sm-flex justify-content-sm-end mt-3">
             <button type="submit" class="btn btn-primary px-4">Αναζήτηση</button>
@@ -70,6 +90,13 @@
                         <li class="list-inline-item me-3"><strong>{{ $departmentGroups->except('')->count() }}</strong> τμήματα</li>
                         <li class="list-inline-item me-3"><strong>{{ $hosts->count() }}</strong> μοναδικοί φορείς βάσει ΑΦΜ</li>
                     </ul>
+                    @php
+                        $hoursCounts = $results->countBy(fn ($student) => $student->wresPerWeek ?? 'unknown');
+                    @endphp
+                    <p class="mb-3">
+                        <strong>{{ $hoursCounts->get(40, 0) }}</strong> πλήρους ·
+                        <strong>{{ $hoursCounts->get(20, 0) }}</strong> μερικής
+                    </p>
                     <p class="mb-3">
                         <strong>{{ $statusCounts->get('completed', 0) }}</strong> ολοκληρώθηκαν ·
                         <strong>{{ $statusCounts->get('active', 0) }}</strong> ενεργές
@@ -189,38 +216,57 @@
             @endif
         </details>
 
-        <div class="table-responsive">
-            <table class="table table-sm align-middle">
-                <thead><tr><th>Φοιτητής/τρια</th><th>Έτος</th><th>Χρηματοδότηση</th><th>Έναρξη</th><th>Λήξη</th></tr></thead>
-                <tbody>
-                    @foreach ($departmentGroups as $students)
-                        <tr class="table-light">
-                            <th colspan="5">{{ $students->first()->department?->tmhma ?? 'Χωρίς τμήμα' }} ({{ $students->count() }})</th>
-                        </tr>
-                        @foreach ($students as $student)
-                            <tr>
-                                <td><a href="{{ route('students.show', $student) }}">{{ $student->full_name ?: $student->AMF ?: $student->id }}</a></td>
-                                <td>{{ $student->phase?->praktiki?->praxh_year }}</td>
-                                <td>{{ $student->phase?->praktiki?->funding?->name }}</td>
-                                <td>{{ $student->startDate?->format('d/m/Y') }}</td>
-                                <td>{{ $student->endDate?->format('d/m/Y') }}</td>
-                            </tr>
-                        @endforeach
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+        @foreach ($departmentGroups as $students)
+            @php
+                $departmentHours = $students->countBy(fn ($student) => $student->wresPerWeek ?? 'unknown');
+            @endphp
+            <details class="card p-3 mb-2">
+                <summary class="fw-semibold">
+                    {{ $students->first()->department?->tmhma ?? 'Χωρίς τμήμα' }} ({{ $students->count() }})
+                    <span class="d-block ms-3 small fw-normal text-muted">
+                        {{ $departmentHours->get(40, 0) }} πλήρους · {{ $departmentHours->get(20, 0) }} μερικής
+                    </span>
+                </summary>
+
+                <div class="table-responsive mt-2">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr><th>Φοιτητής/τρια</th><th>Απασχόληση</th><th>Έτος</th><th>Χρηματοδότηση</th><th>Έναρξη</th><th>Λήξη</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($students as $student)
+                                <tr>
+                                    <td><a href="{{ route('students.show', $student) }}">{{ $student->full_name ?: $student->AMF ?: $student->id }}</a></td>
+                                    <td>{{ [40 => 'Πλήρης', 20 => 'Μερική'][$student->wresPerWeek ?? 0] ?? '—' }}</td>
+                                    <td>{{ $student->phase?->praktiki?->praxh_year }}</td>
+                                    <td>{{ $student->phase?->praktiki?->funding?->name }}</td>
+                                    <td>{{ $student->startDate?->format('d/m/Y') }}</td>
+                                    <td>{{ $student->endDate?->format('d/m/Y') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        @endforeach
     @endif
 @endsection
 
 @push('scripts')
     <script>
+        const timeFilter = document.getElementById('time-filter');
+        const year = document.getElementById('year');
         const from = document.getElementById('from');
         const to = document.getElementById('to');
         const period = document.getElementById('period');
 
         function updatePeriodFilter() {
-            period.disabled = !from.value.trim() || !to.value.trim();
+            const byYear = timeFilter.value === 'year';
+            document.getElementById('year-fields').hidden = !byYear;
+            document.getElementById('date-fields').hidden = byYear;
+            year.disabled = !byYear;
+            from.disabled = to.disabled = byYear;
+            period.disabled = byYear || !from.value.trim() || !to.value.trim();
             document.getElementById('period-help').hidden = !period.disabled;
         }
 
@@ -229,6 +275,7 @@
             dateField.addEventListener('change', updatePeriodFilter);
         }
 
+        timeFilter.addEventListener('change', updatePeriodFilter);
         window.addEventListener('pageshow', updatePeriodFilter);
         updatePeriodFilter();
     </script>
