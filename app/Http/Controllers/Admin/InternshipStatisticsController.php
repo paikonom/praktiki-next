@@ -26,6 +26,7 @@ class InternshipStatisticsController
             'to' => [Rule::excludeIf($timeFilter !== 'dates'), 'nullable', 'required_with:from', 'date_format:Y-m-d', 'after_or_equal:from'],
             'cancelled' => ['nullable', 'in:include,exclude,only'],
             'started' => ['nullable', 'in:yes,no'],
+            'completed' => ['nullable', 'in:yes'],
             'period' => [Rule::excludeIf($timeFilter !== 'dates'), 'nullable', 'in:during,started,ended'],
         ]);
         $filters += ['started' => 'yes'];
@@ -57,6 +58,11 @@ class InternshipStatisticsController
 
             $query->with(['actions' => fn ($actions) => $actions
                 ->where('action', 'katastash_praktikis')]);
+
+            if (($filters['completed'] ?? null) === 'yes') {
+                $query->whereHas('actions', fn ($actions) => $actions
+                    ->where('action', 'katastash_praktikis')->where('status', 'completed'));
+            }
 
             $cancelledAction = fn ($actions) => $actions->where('action', 'katastash_praktikis')->where('status', 'cancelled');
 
