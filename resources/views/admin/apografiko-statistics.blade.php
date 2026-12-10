@@ -4,16 +4,20 @@
 
 @section('content')
     <h1 class="h3 mb-3">Στατιστικά απογραφικών</h1>
-    <p class="text-muted">Για τις πρακτικές ΕΣΠΑ, η ημερομηνία δελτίου είναι η έναρξη της πρακτικής για την είσοδο και η λήξη της για την έξοδο. Το διάστημα φιλτράρει την ημερομηνία δελτίου. Τα πρόχειρα και όσα δεν απαιτούνται εξαιρούνται.</p>
+    <p class="text-muted">Για τις πρακτικές ΕΣΠΑ, η ημερομηνία δελτίου είναι η έναρξη της πρακτικής για την είσοδο και η λήξη της για την έξοδο. Αφήστε τις ημερομηνίες κενές για αναζήτηση χωρίς χρονικό περιορισμό. Τα πρόχειρα και όσα δεν απαιτούνται εξαιρούνται.</p>
 
     <form method="get" action="{{ route('admin.apografiko-statistics') }}" class="row g-3 align-items-end mb-4">
+        <div class="col-sm-4 col-lg-2">
+            <label for="mis" class="form-label">MIS</label>
+            <input id="mis" name="mis" type="text" inputmode="numeric" class="form-control" value="{{ old('mis', $mis) }}" placeholder="Όλα τα MIS">
+        </div>
         <div class="col-sm-4 col-lg-3">
             <label for="from" class="form-label">Ημερομηνία δελτίου από</label>
-            <input id="from" name="from" type="text" class="form-control" value="{{ old('from', $from) }}" placeholder="YYYY-MM-DD" required>
+            <input id="from" name="from" type="text" class="form-control" value="{{ old('from', $from) }}" placeholder="YYYY-MM-DD">
         </div>
         <div class="col-sm-4 col-lg-3">
             <label for="to" class="form-label">Ημερομηνία δελτίου έως</label>
-            <input id="to" name="to" type="text" class="form-control" value="{{ old('to', $to) }}" placeholder="YYYY-MM-DD" required>
+            <input id="to" name="to" type="text" class="form-control" value="{{ old('to', $to) }}" placeholder="YYYY-MM-DD">
         </div>
         <div class="col-sm-auto">
             <button type="submit" class="btn btn-primary">Αναζήτηση</button>
