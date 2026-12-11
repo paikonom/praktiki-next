@@ -151,7 +151,7 @@
                                                         <span class="badge text-bg-warning">Φορέας</span>
                                                     @endif
                                                     @if (! $user->view_only && ! $user->can_manage_espa && ! $user->can_manage_institution && ! $user->can_manage_internship_provider)
-                                                        <span class="badge text-bg-light border text-muted">Προβολή τμήματος</span>
+                                                        <span class="badge text-bg-light border text-muted">Πρόσβαση στο τμήμα</span>
                                                     @endif
                                                 </span>
                                             </span>

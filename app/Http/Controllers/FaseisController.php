@@ -22,7 +22,7 @@ class FaseisController extends Controller
         $yearsQuery = DB::table('praktiki_phases')
             ->join('praktiki_cycles', 'praktiki_cycles.id', '=', 'praktiki_phases.praktiki_cycle_id');
 
-        if ($request->user()->role !== 'admin') {
+        if ($request->user()->role !== 'admin' && ! $request->user()->canEditAllPhases()) {
             $yearsQuery
                 ->join('user_department_access', 'user_department_access.department_id', '=', 'praktiki_phases.department_id')
                 ->where('user_department_access.user_id', $request->user()->id);
@@ -100,7 +100,7 @@ class FaseisController extends Controller
 
     public function edit(Fasi $fasi): View
     {
-        Gate::authorize('update', $fasi);
+        Gate::authorize('editPhase', $fasi);
         $fasi->load(['praktiki.funding', 'department']);
 
         return view('faseis.form', [
@@ -149,12 +149,13 @@ class FaseisController extends Controller
     {
         $query = DB::table('departments');
 
-        if ($request->user()->role === 'admin') {
+        if ($request->user()->role === 'admin' || $request->user()->canEditAllPhases()) {
+            $managementFlag = (int) ($request->user()->role === 'admin');
             $query->select([
                 'departments.id', 'departments.atlasId', 'departments.tmhma', 'departments.sxolh',
-                DB::raw('1 as can_manage_espa'),
-                DB::raw('1 as can_manage_institution'),
-                DB::raw('1 as can_manage_internship_provider'),
+                DB::raw($managementFlag.' as can_manage_espa'),
+                DB::raw($managementFlag.' as can_manage_institution'),
+                DB::raw($managementFlag.' as can_manage_internship_provider'),
             ]);
         } else {
             $query

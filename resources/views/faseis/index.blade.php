@@ -81,7 +81,7 @@
                             </div>
                             <div class="d-flex align-items-center gap-2">
                                 <strong>Φοιτητές: —</strong>
-                                @if ($canManage)
+                                @if ($canManage || auth()->user()->canEditAllPhases())
                                     <a href="{{ route('faseis.edit', $phase->id) }}" class="btn btn-sm btn-outline-success">
                                         Επεξεργασία Φάσης
                                     </a>

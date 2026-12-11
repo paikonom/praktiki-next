@@ -7,6 +7,11 @@ use App\Models\User;
 
 class FasiPolicy
 {
+    public function editPhase(User $user, Fasi $fasi): bool
+    {
+        return $user->canEditAllPhases() || $this->update($user, $fasi);
+    }
+
     public function update(User $user, Fasi $fasi): bool
     {
         if ($user->view_only) {

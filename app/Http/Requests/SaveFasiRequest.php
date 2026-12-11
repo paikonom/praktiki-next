@@ -17,7 +17,7 @@ class SaveFasiRequest extends FormRequest
         $fasi = $this->route('fasi');
 
         return $fasi instanceof Fasi
-            ? Gate::allows('update', $fasi)
+            ? Gate::allows('editPhase', $fasi)
             : ! $this->user()->view_only;
     }
 
@@ -26,10 +26,10 @@ class SaveFasiRequest extends FormRequest
     {
         $fasi = $this->route('fasi');
         $praktiki = $this->praktiki();
-        $departmentIds = $this->user()->role === 'admin'
+        $departmentIds = $fasi instanceof Fasi || $this->user()->role === 'admin'
             ? null
             : $this->user()->manageableDepartments($praktiki->funding_code)->pluck('departments.id')->all();
-        $departmentId = $this->integer('department_id');
+        $departmentId = $fasi?->department_id ?? $this->integer('department_id');
         $rules = [
             'praktiki_cycle_id' => ['required', 'integer', Rule::exists('praktiki_cycles', 'id')],
             'department_id' => ['required', 'integer', Rule::exists('departments', 'id')],

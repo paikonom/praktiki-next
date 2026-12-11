@@ -38,6 +38,11 @@ class User extends Authenticatable
             ->wherePivot(self::FUNDING_MANAGEMENT_COLUMNS[$funding], true);
     }
 
+    public function canEditAllPhases(): bool
+    {
+        return ! $this->view_only && $this->can_edit_all_phases === true;
+    }
+
     /**
      * Get the attributes that should be cast.
      *
@@ -49,6 +54,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'view_only' => 'boolean',
+            'can_edit_all_phases' => 'boolean',
         ];
     }
 }
