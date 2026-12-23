@@ -155,7 +155,7 @@
                                 <div class="flex-shrink-0 text-nowrap text-lg-end">
                                     @foreach (['5321' => 'ΝΑΙ', '5322' => 'ΟΧΙ', '5323' => 'ΔΕΝ ΑΠΑΝΤΩ'] as $value => $answerLabel)
                                         <div class="form-check form-check-inline me-2">
-                                            <input class="form-check-input @error('answers.indicators.'.$id) is-invalid @enderror" type="radio" name="answers[indicators][{{ $id }}]" value="{{ $value }}" id="indicator-{{ $id }}-{{ $value }}" @checked($indicatorValue === $value)>
+                                            <input class="form-check-input @error('answers.indicators.'.$id) is-invalid @enderror" type="radio" name="answers[indicators][{{ $id }}]" value="{{ $value }}" id="indicator-{{ $id }}-{{ $value }}" @checked($indicatorValue === (string) $value)>
                                             <label class="form-check-label" for="indicator-{{ $id }}-{{ $value }}">{{ $answerLabel }}</label>
                                         </div>
                                     @endforeach
